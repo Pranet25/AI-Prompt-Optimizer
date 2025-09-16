@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Prompt Optimizer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      width: 380px;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+      font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+      overflow: hidden;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      margin: 8px;
+      padding: 20px 20px 16px 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 0 0 24px 0;
+      text-align: center;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #4a5568;
+      letter-spacing: -0.2px;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e1e5e9;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      transition: all 0.3s ease;
+      background: #fff;
+      letter-spacing: -0.1px;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      outline: none;
+      transform: translateY(-1px);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+      font-family: inherit;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      letter-spacing: -0.1px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    button:hover:not(:disabled)::before {
+      left: 100%;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+      transform: none;
+    }
+
+    #reset-key-btn {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      margin-top: 8px;
+    }
+
+    #reset-key-btn:hover:not(:disabled) {
+      box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+    }
+
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      margin-top: 8px;
+      padding: 4px 8px;
+      border-radius: 12px;
+      background: #e8f5e8;
+      color: #2d5a2d;
+    }
+
+    .status-indicator.encrypted {
+      background: #e8f4fd;
+      color: #1e3a8a;
+    }
+
+    .status-indicator::before {
+      content: '🔒';
+      margin-right: 4px;
+    }
+
+    .status-indicator.encrypted::before {
+      content: '✅';
+    }
+
+    /* Loading Spinner */
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #667eea;
+      margin: 20px 0;
+      font-weight: 500;
+      letter-spacing: -0.1px;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid #e1e5e9;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 10px;
+    }
+
+    @keyframes spin {
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Output Section */
+    #output {
+      margin-top: 20px;
+      margin-bottom: 0;
+      border-radius: 12px;
+      background: #fff;
+      border: 2px solid #e1e5e9;
+      overflow: hidden;
+      display: none;
+      animation: fadeIn 0.5s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .result-header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 12px 16px;
+      font-weight: 400;
+      font-size: 14px;
+      letter-spacing: -0.1px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      line-height: 1.4;
+      gap: 12px;
+    }
+
+    .result-header strong {
+      font-weight: 600;
+    }
+
+    .result-header .header-info {
+      flex: 1;
+    }
+
+    .output-container {
+      position: relative;
+    }
+
+    /* Ensure copy button doesn't interfere with scrolling */
+    .output-container:hover .copy-btn {
+      background: #5a67d8;
+    }
+
+    /* Add subtle backdrop for copy button when content is scrollable */
+    .output-content::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .output-content::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+
+    .output-content::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 4px;
+    }
+
+    .output-content::-webkit-scrollbar-thumb:hover {
+      background: #a8a8a8;
+    }
+
+    .output-content {
+      background: #f8f9fa;
+      color: #2d3748;
+      padding: 16px 100px 16px 16px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      margin: 0;
+      line-height: 1.6;
+      max-height: 300px;
+      overflow-y: auto;
+      border: none;
+      letter-spacing: -0.1px;
+    }
+
+    .output-content strong {
+      font-weight: 600;
+      color: #1a202c;
+    }
+
+    .output-content em {
+      font-style: italic;
+      color: #4a5568;
+    }
+
+    .output-content code {
+      background: #e2e8f0;
+      color: #2d3748;
+      padding: 2px 4px;
+      border-radius: 3px;
+      font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+      font-size: 12px;
+    }
+
+    .output-content h1 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 12px 0 8px 0;
+      color: #1a202c;
+    }
+
+    .output-content h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 10px 0 6px 0;
+      color: #2d3748;
+    }
+
+    .output-content h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 8px 0 4px 0;
+      color: #4a5568;
+    }
+
+    .output-content ul {
+      margin: 8px 0;
+      padding-left: 20px;
+    }
+
+    .output-content li {
+      margin: 4px 0;
+      list-style-type: disc;
+    }
+
+    .output-content br {
+      line-height: 1.6;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 24px;
+      padding: 6px 12px;
+      background: #667eea;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      letter-spacing: -0.1px;
+      transition: all 0.2s ease;
+      width: auto;
+      margin: 0;
+      z-index: 10;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .copy-btn:hover {
+      background: #5a67d8;
+      transform: translateY(-1px);
+    }
+
+    .copy-btn.copied {
+      background: #48bb78;
+    }
+
+    .error {
+      color: #e53e3e;
+      font-size: 14px;
+      margin: 16px;
+      padding: 12px;
+      background: #fed7d7;
+      border-radius: 8px;
+      border-left: 4px solid #e53e3e;
+    }
+
+    .placeholder {
+      color: #a0aec0;
+      font-size: 14px;
+      text-align: center;
+      padding: 40px 20px;
+      font-style: italic;
+    }
+
+    .model-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+      align-self: center;
+      flex-shrink: 0;
+    }
+
+    /* Passphrase Input with Eye Icon */
+    .passphrase-input-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .passphrase-input-container input {
+      padding-right: 40px;
+    }
+
+    .eye-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 16px;
+      color: #667eea;
+      transition: all 0.2s ease;
+      user-select: none;
+      z-index: 2;
+    }
+
+    .eye-toggle:hover {
+      color: #5a67d8;
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .eye-toggle:active {
+      transform: translateY(-50%) scale(0.95);
+    }
+
+    /* Custom password styling for asterisks */
+    input[type="password"] {
+      font-family: 'Inter', monospace;
+      letter-spacing: 2px;
+    }
+
+    /* Webkit browsers (Chrome, Safari) */
+    input[type="password"]::-webkit-textfield-decoration-container {
+      font-family: monospace;
+    }
+
+    input[type="password"]::-webkit-input-placeholder {
+      font-family: 'Inter', sans-serif;
+      letter-spacing: normal;
+    }
+
+    /* Firefox */
+    input[type="password"]::-moz-placeholder {
+      font-family: 'Inter', sans-serif;
+      letter-spacing: normal;
+    }
+
+    /* For better asterisk display */
+    .passphrase-asterisk {
+      font-family: monospace;
+      letter-spacing: 2px;
+    }
+
+    /* Enhanced status indicator */
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #e8f5e8, #d4f4dd);
+      color: #2d5a2d;
+      font-weight: 500;
+      box-shadow: 0 2px 8px rgba(45, 90, 45, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .status-indicator.encrypted {
+      background: linear-gradient(135deg, #e8f4fd, #dbeafe);
+      color: #1e3a8a;
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.1);
+    }
+
+    .status-indicator::before {
+      content: '🔒';
+      margin-right: 6px;
+      font-size: 14px;
+    }
+
+    .status-indicator.encrypted::before {
+      content: '✅';
+      margin-right: 6px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>✨ AI Prompt Optimizer</h1>
+
+    <!-- API Key / Passphrase Section -->
+    <div id="api-section">
+      <div class="form-group">
+        <label for="api-key">🔑 Gemini API Key</label>
+        <input type="password" id="api-key" placeholder="Enter your Gemini API Key" />
+      </div>
+
+      <div class="form-group" id="passphrase-group">
+        <label for="passphrase">🔐 Security Passphrase</label>
+        <div class="passphrase-input-container">
+          <input type="password" id="passphrase" placeholder="Enter your passphrase" />
+          <span class="eye-toggle" id="eye-toggle">🔒</span>
+        </div>
+        <div id="passphrase-status" class="status-indicator" style="display: none;"></div>
+      </div>
+    </div>
+
+    <!-- Model Select -->
+    <div class="form-group">
+      <label for="model-select">🤖 Target AI Model</label>
+      <select id="model-select">
+        <option value="gemini">Google Gemini</option>
+        <option value="gpt4">OpenAI GPT-4</option>
+        <option value="claude">Anthropic Claude</option>
+        <option value="llama">Meta LLaMA</option>
+      </select>
+    </div>
+
+    <!-- User Request -->
+    <div class="form-group">
+      <label for="user-input">💭 Your Request</label>
+      <textarea id="user-input" placeholder="Describe what you want to create a prompt for..."></textarea>
+    </div>
+
+    <!-- Buttons -->
+    <button id="generate-btn" disabled>🚀 Generate Optimized Prompt</button>
+    <button id="reset-key-btn" style="display: none;">🔄 Reset API Key</button>
+
+    <!-- Loading Spinner -->
+    <div id="loading" class="loading" style="display:none;">
+      <div class="spinner"></div>
+      <span>Crafting your optimized prompt...</span>
+    </div>
+
+    <!-- Output Section -->
+    <div id="output">
+      <div class="result-header">
+        <div class="header-info">
+          <span id="header-text">Engineered Prompt</span>
+        </div>
+        <span class="model-badge" id="model-badge"></span>
+      </div>
+      <div class="output-container">
+        <button class="copy-btn" id="copy-btn">📋 Copy</button>
+        <div class="output-content" id="output-content"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+
+</html>
