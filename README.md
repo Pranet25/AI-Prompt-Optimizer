@@ -5,7 +5,7 @@
 **Transform basic requests into optimized prompts for better AI results**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Chrome Web Store](https://img.shields.io/badge/Chrome-Web%20Store-blue.svg)](https://chrome.google.com/webstore)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome-Web%20Store-blue.svg)](https://chromewebstore.google.com/detail/ai-prompt-optimizer/hfkmpndnnphclohlalfjejbbommmcdnn)
 [![Version](https://img.shields.io/badge/version-1.0.0-green.svg)](https://github.com/yourusername/ai-prompt-optimizer)
 
 [🚀 Install](#-installation) • [📖 Features](#-features) • [🔧 Setup](#-setup) • [🎮 Usage](#-how-to-use)
@@ -59,7 +59,7 @@ AI Prompt Optimizer is a powerful Chrome extension that automatically enhances y
 ## 📦 **Installation**
 
 ### **Chrome Web Store**
-1. Visit the [Chrome Web Store](https://chrome.google.com/webstore) *(coming soon)*
+1. Visit the [Chrome Web Store](https://chromewebstore.google.com/detail/ai-prompt-optimizer/hfkmpndnnphclohlalfjejbbommmcdnn)
 2. Click "Add to Chrome"
 3. Follow setup instructions below
    
